@@ -1,14 +1,13 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Emberwick's hand-in program (Node 22, standard library only). The game is the game/ folder beside
+// this file: plain static files a desktop browser loads offline (game/index.html, game/style.css and
+// the ES modules under game/src/), with every picture drawn on a canvas and every sound synthesised
+// with Web Audio, so there is no library, no asset file and no network request. This program copies
+// game/ and the four screenshots in screenshots/ (1-cover.jpg first, the cover the judge sees large)
+// to the output folder and writes dossier.json, the summary the judge reads, with the vendored
+// make.fun library. It reads nothing but files in this repository, so two runs write the same bytes.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
+// Play it locally with `node serve.ts`, then open http://localhost:8080 (add ?seed=1234 to fix the
+// warren). Retake the screenshots with `node tools/take-shots.mjs` (headless Chrome).
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
