@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.jpg", "query": "?shot=cover&seed=6&floor=6" },
+  { "name": "2-map.jpg", "query": "?shot=map&seed=1" },
+  { "name": "3-tools.jpg", "query": "?shot=tools&seed=1" },
+  { "name": "4-finish.jpg", "query": "?shot=finish&seed=1" }
+]
