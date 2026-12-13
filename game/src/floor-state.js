@@ -49,6 +49,7 @@ export function createFloorState(floor, carry) {
     flaresLit: 0,
     waxFound: 0,
     bites: 0,
+    broken: new Set(),
     hurt: 0,
     lightRadius: floor.spec.light,
   };
@@ -218,6 +219,7 @@ export function usePick(state) {
     return false;
   }
   setTile(grid, wx, wy, T_FLOOR);
+  state.broken.add(wy * grid.w + wx);
   state.picks -= 1;
   state.wallsBroken += 1;
   const keep = new Set([state.floor.startIndex, ...state.floor.items.keys()]);

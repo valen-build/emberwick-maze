@@ -204,19 +204,22 @@ function sceneCover(seed, floorIndex = 4) {
   };
 }
 
-function sceneMap(seed) {
-  const { state, run } = freshRun(seed, 5);
+function sceneMap(seed, floorIndex = 5) {
+  const { state, run } = freshRun(seed, floorIndex);
   run.totalTime = 655.2;
   const f = state.floor;
-  exploreNearby(state, 4);
-  fetchRunes(state, 2);
-  exploreNearby(state, 3);
-  useFlare(state);
   exploreNearby(state, 2);
-  for (const i of [...state.fog.visibleList].filter((j) => f.grid.tiles[j] === 1).slice(0, 2)) toggleChalk(state, i);
+  const firstKey = f.keyTiles[0];
+  if (firstKey !== undefined) goTo(state, firstKey, 20);
+  useFlare(state);
+  fetchRunes(state, f.keyTiles.length);
+  goTo(state, f.exitIndex, Infinity, null, () => state.seen.has(f.exitIndex) && routeTo(state, f.exitIndex).length <= 6);
+  const marks = [...state.fog.visibleList].filter((j) => f.grid.tiles[j] === 1 && (j % f.grid.w) % 2 === 1 && ((j / f.grid.w) | 0) % 2 === 1);
+  if (marks.length > 0) toggleChalk(state, marks[0]);
   for (let k = 0; k < 30; k += 1) tickFloor(state, TICK, -1);
   state.events.length = 0;
   return {
+    state,
     draw(ctx, r) {
       drawWorld(ctx, r, state, FROZEN_T, null);
       drawHud(ctx, state, run.totalTime, null, FROZEN_T);
@@ -225,27 +228,26 @@ function sceneMap(seed) {
   };
 }
 
-function sceneTools(seed) {
-  const { state, run } = freshRun(seed, 3);
+function sceneTools(seed, floorIndex = 3) {
+  const { state, run } = freshRun(seed, floorIndex);
   run.totalTime = 301.9;
   const particles = createParticles(3);
   const f = state.floor;
-  exploreNearby(state, 2);
-  goTo(state, f.keyTiles[0] ?? f.exitIndex, 30);
-  walk(state, [], 0);
-  if (faceBreakableWall(state)) {
-    usePick(state);
-    for (const e of state.events) if (e.type === 'break') particles.burst(e.x, e.y, 46, BURSTS.stone);
-  }
+  exploreNearby(state, 1);
+  goTo(state, f.keyTiles[0] ?? f.exitIndex, 24);
   useFlare(state);
-  particles.burst(state.player.x, state.player.y, 60, BURSTS.flare);
-  for (let k = 0; k < 12; k += 1) {
-    tickFloor(state, TICK, -1);
+  goTo(state, f.keyTiles[0] ?? f.exitIndex, 3);
+  for (let tries = 0; tries < 12 && !faceBreakableWall(state); tries += 1) goTo(state, f.keyTiles[0] ?? f.exitIndex, 1);
+  usePick(state);
+  for (const e of state.events) if (e.type === 'break') particles.burst(e.x, e.y, 46, BURSTS.stone);
+  for (let k = 0; k < 10; k += 1) {
     particles.update(TICK);
+    tickFloor(state, TICK, -1);
   }
   state.events.length = 0;
   const toast = { text: 'Crack! A new way through.', color: '#e9dccb', life: 2, max: 2.6 };
   return {
+    state,
     draw(ctx, r) {
       drawWorld(ctx, r, state, FROZEN_T, particles);
       drawHud(ctx, state, run.totalTime, toast, FROZEN_T);
@@ -253,8 +255,8 @@ function sceneTools(seed) {
   };
 }
 
-function sceneFinish(seed) {
-  const { state, run } = freshRun(seed, 2);
+function sceneFinish(seed, floorIndex = 2) {
+  const { state, run } = freshRun(seed, floorIndex);
   run.totalTime = 188.4;
   const f = state.floor;
   exploreNearby(state, 1);
@@ -290,9 +292,9 @@ function sceneTitle(seed) {
 
 const SCENES = { cover: sceneCover, map: sceneMap, tools: sceneTools, finish: sceneFinish, title: sceneTitle };
 
-/** The named scene for `seed`, ready to draw; `floor` (1 to 6) picks another floor for the cover. */
+/** The named scene for `seed`, ready to draw; `floor` (1 to 6) stages it on another floor. */
 export function stageShot(name, seed, floor = null) {
   const make = SCENES[name] ?? SCENES.cover;
-  if (make === sceneCover && floor !== null && floor >= 1 && floor <= FLOORS.length) return sceneCover(seed, floor - 1);
+  if (floor !== null && floor >= 1 && floor <= FLOORS.length) return make(seed, floor - 1);
   return make(seed);
 }

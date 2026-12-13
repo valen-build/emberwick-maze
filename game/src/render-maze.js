@@ -419,6 +419,58 @@ function drawShade(ctx, x, y, t, hunting, stunned) {
   ctx.restore();
 }
 
+/** Rubble where the pick broke a wall: split stones and a crack, so the new way reads as made. */
+function drawRubble(ctx, x, y, tx, ty) {
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.fillRect(x - TILE / 2, y - TILE / 2, TILE, TILE);
+  for (let k = 0; k < 7; k += 1) {
+    const rx = x + (hash(tx * 7 + k, ty) - 0.5) * (TILE - 8);
+    const ry = y + (hash(tx, ty * 5 + k) - 0.5) * (TILE - 8);
+    const r = 2.5 + hash(k, tx + ty) * 4;
+    ctx.fillStyle = k % 3 === 0 ? '#9a8a96' : k % 3 === 1 ? '#6d5f6e' : '#4d424f';
+    ctx.beginPath();
+    ctx.moveTo(rx - r, ry);
+    ctx.lineTo(rx - r * 0.3, ry - r);
+    ctx.lineTo(rx + r, ry - r * 0.4);
+    ctx.lineTo(rx + r * 0.6, ry + r * 0.8);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(255,220,180,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x - TILE / 2, y - 6);
+  ctx.lineTo(x - 6, y + 2);
+  ctx.lineTo(x + 4, y - 5);
+  ctx.lineTo(x + TILE / 2, y + 4);
+  ctx.stroke();
+}
+
+/** A lit flare on the floor: a red stick spitting sparks while its light lasts. */
+function drawBurningFlare(ctx, x, y, t, share) {
+  const glow = ctx.createRadialGradient(x, y, 2, x, y, 60);
+  glow.addColorStop(0, `rgba(255,236,170,${0.75 * share})`);
+  glow.addColorStop(1, 'rgba(255,160,80,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, 60, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.save();
+  ctx.translate(x + 6, y + 8);
+  ctx.rotate(0.7);
+  ctx.fillStyle = '#c9362f';
+  ctx.fillRect(-3, -2, 6, 16);
+  ctx.restore();
+  ctx.fillStyle = '#fff6d0';
+  for (let k = 0; k < 9; k += 1) {
+    const a = t * 7 + k * 0.7;
+    const d = 4 + ((t * 30 + k * 13) % 14);
+    ctx.globalAlpha = share * (1 - d / 18);
+    ctx.fillRect(x + Math.cos(a) * d, y - 4 + Math.sin(a) * d - d * 0.4, 2.5, 2.5);
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawChalk(ctx, x, y) {
   ctx.strokeStyle = PALETTE.chalk;
   ctx.globalAlpha = 0.85;
@@ -527,6 +579,13 @@ export function drawWorld(ctx, r, state, t, particles) {
       if (state.chalk.has(i)) drawChalk(ctx, sx(x), sy(y));
     }
   }
+
+  for (const i of state.broken) {
+    const x = i % grid.w;
+    const y = (i / grid.w) | 0;
+    if (state.fog.explored[i]) drawRubble(ctx, sx(x), sy(y), x, y);
+  }
+  for (const f of state.flareLights) drawBurningFlare(ctx, sx(f.x), sy(f.y), t, Math.min(1, f.life / 1.5));
 
   for (const i of state.seen) {
     const item = floor.items.get(i);

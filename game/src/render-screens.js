@@ -118,7 +118,7 @@ export function drawFullMap(ctx, state, t) {
   text(ctx, `${formatTime(floorTime(state))}  ·  ${state.steps} steps / par ${state.floor.par}`, x + w, y - 22, 20, PALETTE.flame, 'right', MONO);
   const layout = drawMap(ctx, state, x, y, w, h, t, true);
   const legend = [
-    [PALETTE.flame, 'you'], ['#c99a6a', 'walked'], ['#8f88a3', 'seen'], [PALETTE.exit, 'Dawn Door'],
+    [PALETTE.flame, 'you'], ['#ffb347', 'walked'], ['#9d97b6', 'seen'], [PALETTE.exit, 'Dawn Door'],
     ['#ff6f91', 'rune / gate'], ['#b9a6ff', 'mirror pool'], [PALETTE.wax, 'wax'], ['#ff9b6b', 'tool'], [PALETTE.chalk, 'chalk'],
   ];
   let lx = x;
@@ -145,8 +145,8 @@ export function drawFloorClear(ctx, row, run, t, age, beaten, isLast) {
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   }
   const cx = VIEW_W / 2;
-  const top = 150;
-  panel(ctx, cx - 330, top, 660, 500, 20);
+  const top = 136;
+  panel(ctx, cx - 330, top, 660, 540, 20);
   drawDawnDoor(ctx, cx, top + 4, t, 1.6);
   text(ctx, isLast ? 'THE DAWN!' : 'FLOOR CLEARED', cx, top + 84, 46, PALETTE.exit, 'center', 'Georgia, "DejaVu Serif", serif');
   text(ctx, `${row.name}  ·  floor ${row.floor + 1} of ${FLOORS.length}`, cx, top + 116, 18, PALETTE.hudDim);
@@ -168,11 +168,20 @@ export function drawFloorClear(ctx, row, run, t, age, beaten, isLast) {
     const landAt = 1.2 + k * 0.25;
     if (age < landAt) continue;
     const pop = Math.min(1, (age - landAt) * 5);
-    star(ctx, cx - 80 + k * 80, top + 404, 26 * (0.6 + pop * 0.4) * (1 + Math.max(0, 1 - pop) * 0.5), k < row.stars, t);
+    star(ctx, cx - 80 + k * 80, top + 396, 26 * (0.6 + pop * 0.4) * (1 + Math.max(0, 1 - pop) * 0.5), k < row.stars, t);
   }
-  if (beaten.length > 0 && age > 1.9) text(ctx, `New best ${beaten.join(' and ')}!`, cx, top + 452, 18, '#ffd36b');
+  if (beaten.length > 0 && age > 1.9) text(ctx, `New best ${beaten.join(' and ')}!`, cx, top + 436, 18, '#ffd36b');
+  const next = FLOORS[row.floor + 1];
+  if (next && age > 1.4) {
+    ctx.fillStyle = 'rgba(255,200,140,0.08)';
+    ctx.beginPath();
+    ctx.roundRect(cx - 300, top + 448, 600, 52, 10);
+    ctx.fill();
+    text(ctx, `NEXT  ·  FLOOR ${row.floor + 2}  ·  ${next.name.toUpperCase()}  ·  ${next.cols}×${next.rows} rooms, light ${next.light.toFixed(1)}`, cx, top + 468, 14, PALETTE.flame);
+    text(ctx, next.twist, cx, top + 490, 15, '#e9dccb', 'center', FONT, 'normal');
+  }
   if (age > 1.6) {
-    text(ctx, isLast ? 'ENTER to see the whole run' : 'ENTER or click to descend', cx, top + 482, 18, `rgba(245,233,215,${0.6 + Math.sin(t * 4) * 0.3})`);
+    text(ctx, isLast ? 'ENTER to see the whole run' : 'ENTER or click to descend', cx, top + 526, 18, `rgba(245,233,215,${0.6 + Math.sin(t * 4) * 0.3})`);
   }
 }
 

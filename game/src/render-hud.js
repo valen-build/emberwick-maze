@@ -166,7 +166,7 @@ function drawToolbelt(ctx, state, t) {
   const rx = x + 10 + 3 * (SLOT_W + 8);
   toolSlot(ctx, x + 10, y + 10, 'E', 'PICK', `×${state.picks}`, (cx, cy) => drawItem(ctx, grid, { kind: ITEM_PICK }, 0, 0, cx, cy, t), state.picks > 0);
   toolSlot(ctx, x + 10 + SLOT_W + 8, y + 10, 'F', 'FLARE', `×${state.flares}`, (cx, cy) => drawItem(ctx, grid, { kind: ITEM_FLARE }, 0, 0, cx, cy, t), state.flares > 0);
-  toolSlot(ctx, x + 10 + 2 * (SLOT_W + 8), y + 10, 'C', 'CHALK', `${state.chalk.size} marks`, (cx, cy) => {
+  toolSlot(ctx, x + 10 + 2 * (SLOT_W + 8), y + 10, 'C', 'CHALK', `${state.chalk.size} mark${state.chalk.size === 1 ? '' : 's'}`, (cx, cy) => {
     ctx.strokeStyle = PALETTE.chalk;
     ctx.lineWidth = 3;
     ctx.beginPath();
